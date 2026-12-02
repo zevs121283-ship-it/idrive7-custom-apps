@@ -34,22 +34,22 @@ jobs:
           mkdir -p "$RUNNER_TEMP/osm" && cd "$RUNNER_TEMP/osm"
           base=https://download.geofabrik.de/europe/romania/romania-latest.osm.pbf
           for try in 1 2 3 4 5 6; do
-            if curl -sSfL -A 'idrive7-custom-apps speed limit map' -o georgia-latest.osm.pbf "$base" &&
-               curl -sSfL -A 'idrive7-custom-apps speed limit map' -o georgia-latest.osm.pbf.md5 "$base.md5" &&
-               md5sum -c georgia-latest.osm.pbf.md5; then exit 0; fi
+            if curl -sSfL -A 'idrive7-custom-apps speed limit map' -o romania-latest.osm.pbf "$base" &&
+               curl -sSfL -A 'idrive7-custom-apps speed limit map' -o romania-latest.osm.pbf.md5 "$base.md5" &&
+               md5sum -c romania-latest.osm.pbf.md5; then exit 0; fi
             echo "try $try: not ready, again in 5 minutes"
             [ $try -lt 6 ] && sleep 300
           done
           exit 1
       - name: Build the map
-        run: python3 kit/tools/pack_sli.py "$RUNNER_TEMP/osm/georgia-latest.osm.pbf" -o "$RUNNER_TEMP/osm/georgia.pack"
+        run: python3 kit/tools/pack_sli.py "$RUNNER_TEMP/osm/romania-latest.osm.pbf" -o "$RUNNER_TEMP/osm/romania.pack"
       - name: What changed for a driver
         id: diff
-        run: python3 kit/tools/sli_diff.py apps/speed_limit/georgia.pack "$RUNNER_TEMP/osm/georgia.pack" --github-output "$GITHUB_OUTPUT"
+        run: python3 kit/tools/sli_diff.py apps/speed_limit/georgia.pack "$RUNNER_TEMP/osm/romania.pack" --github-output "$GITHUB_OUTPUT"
       - name: Test the app on the new map
         if: steps.diff.outputs.changed == 'true'
         run: |
-          cp "$RUNNER_TEMP/osm/georgia.pack" apps/speed_limit/georgia.pack
+          cp "$RUNNER_TEMP/osm/romania.pack" apps/speed_limit/romania.pack
           node kit/tools/test_speed_limit.js
           node kit/tools/test_speed_limit_outputs.js
       - name: New version, pushed to main
@@ -61,7 +61,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           v=$(python3 kit/tools/bump_version.py speed_limit)
-          git add apps/speed_limit/georgia.pack apps/speed_limit/app.json README.md
+          git add apps/speed_limit/romania.pack apps/speed_limit/app.json README.md
           git commit -m "chore(speed_limit): $v - map of $DATA" -m "$SUMMARY"
           git pull --quiet --rebase origin main     # (a push to main while it ran)
           git push origin HEAD:main
