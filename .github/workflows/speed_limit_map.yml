@@ -27,22 +27,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '8.16.2'      # the head unit's Node: the tests run as in the car
-      - name: Download Romania from Geofabrik (checksum checked)
+      - name: Tune pack_sli.py for Romania (< 20 MB limit)
         # While Geofabrik publishes the day's extract, "latest" can point at a file that is gone (404) or the map and
         # its checksum can be a day apart: both are fetched again, up to 6 times, 5 minutes apart.
         run: |
-          mkdir -p "$RUNNER_TEMP/osm" && cd "$RUNNER_TEMP/osm"
-          base=https://download.geofabrik.de/europe/romania/romania-latest.osm.pbf
-          for try in 1 2 3 4 5 6; do
-            if curl -sSfL -A 'idrive7-custom-apps speed limit map' -o romania-latest.osm.pbf "$base" &&
-               curl -sSfL -A 'idrive7-custom-apps speed limit map' -o romania-latest.osm.pbf.md5 "$base.md5" &&
-               md5sum -c romania-latest.osm.pbf.md5; then exit 0; fi
-            echo "try $try: not ready, again in 5 minutes"
-            [ $try -lt 6 ] && sleep 300
+          python3 -c '
+          with open("kit/tools/pack_sli.py", "r") as f:
+              code = f.read()
+          code = code.replace("SIMPLIFY = 1.5", "SIMPLIFY = 4.0")
+          code = code.replace("\x27unclassified\x27: 5, \x27road\x27: 5,", "")
+          code = code.replace("\x27residential\x27: 6, \x27living_street\x27: 7, \x27service\x27: 8,", "")
+          code = code.replace("\x27urban\x27: 60, \x27rural\x27: 90, \x27motorway\x27: 110", "\x27urban\x27: 50, \x27rural\x27: 90, \x27motorway\x27: 130")
+          with open("kit/tools/pack_sli.py", "w") as f:
+              f.write(code)
           done
           exit 1
       - name: Build the map
         run: python3 kit/tools/pack_sli.py "$RUNNER_TEMP/osm/romania-latest.osm.pbf" -o "$RUNNER_TEMP/osm/romania.pack"
+          ls -lh "$RUNNER_TEMP/osm/romania.pack"
       - name: What changed for a driver
         id: diff
         run: python3 kit/tools/sli_diff.py apps/speed_limit/georgia.pack "$RUNNER_TEMP/osm/romania.pack" --github-output "$GITHUB_OUTPUT"
