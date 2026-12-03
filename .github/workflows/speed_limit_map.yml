@@ -1,6 +1,6 @@
 name: Speed Limit map
 
-# Once a month: Speed Limit's map built again from Geofabrik's Georgia extract (OpenStreetMap). When a road, a limit
+# Once a month: Speed Limit's map built again from Geofabrik's Romania extract (OpenStreetMap). When a road, a limit
 # or a speed camera changed, the new map is tested, Speed Limit's version goes up one and it is pushed to main, so
 # the MGU Store offers it. Fixes made in OpenStreetMap (the drivers' corrections sent back there) reach the cars
 # this way; the map file is never edited by hand. Run it any time from the Actions tab (Run workflow).
@@ -42,13 +42,19 @@ jobs:
           done
           exit 1
       - name: Build the map
-        run: python3 kit/tools/pack_sli.py "$RUNNER_TEMP/osm/romania-latest.osm.pbf" -o "$RUNNER_TEMP/osm/romania.pack"
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+      osmium tags-filter "$RUNNER_TEMP/osm/romania-latest.osm.pbf" w/highway=motorway,motorway_link,trunk,trunk_link,primary,primary_link,secondary,secondary_link,tertiary,tertiary_link,unclassified,residential,living_street n/highway=speed_camera -o "$RUNNER_TEMP/osm/ro_clean.osm.pbf"
+      python3 kit/tools/pack_sli.py "$RUNNER_TEMP/osm/ro_clean.osm.pbf" -o "$RUNNER_TEMP/osm/romania.pack"
       - name: What changed for a driver
         id: diff
         run: python3 kit/tools/sli_diff.py apps/speed_limit/georgia.pack "$RUNNER_TEMP/osm/romania.pack" --github-output "$GITHUB_OUTPUT"
       - name: Test the app on the new map
         if: steps.diff.outputs.changed == 'true'
         run: |
+      rm -f apps/speed_limit/*.pack
+      cp "$RUNNER_TEMP/osm/romania.pack" apps/speed_limit/romania.pack
+      node kit/tools/test_speed_limit.js
+      node kit/tools/test_speed_limit_outputs.j 
           cp "$RUNNER_TEMP/osm/romania.pack" apps/speed_limit/romania.pack
           node kit/tools/test_speed_limit.js
           node kit/tools/test_speed_limit_outputs.js
