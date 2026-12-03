@@ -24,7 +24,7 @@ const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] :
 const file = args[0] && !args[0].startsWith('--') ? args[0] : path.join(ROOT, 'apps', 'speed_limit', 'romania.pack');
 const DRIVES = Number(opt('--drives', 60));
 let seed = Number(opt('--seed', 7));
-const AREA = opt('--area', 'tbilisi');
+const AREA = opt('--area', 'bucharest');
 const VERBOSE = args.indexOf('--verbose') >= 0;
 const JTRACE = args.indexOf('--junctions') >= 0;     // print the matches around the first junctions
 
@@ -55,8 +55,8 @@ function geom(way) {
     }
     return pts;
 }
-const AREAS = { tbilisi: [41.64, 44.70, 41.82, 44.98], georgia: [41.0, 40.0, 43.6, 46.8] };
-const box = AREAS[AREA] || AREAS.tbilisi;
+const AREAS = { bucharest: [44.35, 25.95, 44.52, 26.22], romania: [43.6, 20.2, 48.3, 29.7]  };
+const box = AREAS[AREA] || AREAS.bucharest;
 const [bx0, by0] = merc(box[0], box[1]), [bx1, by1] = merc(box[2], box[3]);
 const inBox = (x, y) => x >= bx0 && x <= bx1 && y >= by0 && y <= by1;
 const pool = [];
