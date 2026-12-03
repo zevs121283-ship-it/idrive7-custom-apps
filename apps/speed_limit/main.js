@@ -31,7 +31,7 @@ const { Fixes } = require('./fixes');
 const { unmerc } = require('./limitpack');
 
 const APP_ID = 'speed_limit';
-const PACK = path.join(__dirname, 'georgia.pack');
+const PACK = path.join(__dirname, 'romania.pack');
 const TICK_MS = 500;            // driving: twice a second
 const STILL_MS = 2000;          // standing still (a light, a jam): every 2 s
 const BOOT_WAIT_MS = 5000;      // at start-up, the time the power state has to arrive before the app runs without it
@@ -80,7 +80,7 @@ class Engine {
 
     defaults() {
         const s = this.settings, n = (k, d) => Number(s.get(k)) || d;
-        return { living: n('defLiving', 20), urban: n('defUrban', 60), rural: n('defRural', 90), motorway: n('defMotorway', 110) };
+        return { living: n('defLiving', 20), urban: n('defUrban', 50), rural: n('defRural', 90), motorway: n('defMotorway', 130) };
     }
 
     async start() {
