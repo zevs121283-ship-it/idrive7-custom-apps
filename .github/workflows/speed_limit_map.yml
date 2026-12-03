@@ -42,20 +42,14 @@ jobs:
           done
           exit 1
       - name: Build the map
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
-      osmium tags-filter "$RUNNER_TEMP/osm/romania-latest.osm.pbf" w/highway=motorway,motorway_link,trunk,trunk_link,primary,primary_link,secondary,secondary_link,tertiary,tertiary_link,unclassified,residential,living_street n/highway=speed_camera -o "$RUNNER_TEMP/osm/ro_clean.osm.pbf"
-      python3 kit/tools/pack_sli.py "$RUNNER_TEMP/osm/ro_clean.osm.pbf" -o "$RUNNER_TEMP/osm/romania.pack"
+        run: python3 kit/tools/pack_sli.py "$RUNNER_TEMP/osm/romania-latest.osm.pbf" -o "$RUNNER_TEMP/osm/romania.pack"
       - name: What changed for a driver
         id: diff
         run: python3 kit/tools/sli_diff.py apps/speed_limit/georgia.pack "$RUNNER_TEMP/osm/romania.pack" --github-output "$GITHUB_OUTPUT"
       - name: Test the app on the new map
         if: steps.diff.outputs.changed == 'true'
         run: |
-      rm -f apps/speed_limit/*.pack
-      cp "$RUNNER_TEMP/osm/romania.pack" apps/speed_limit/romania.pack
-      node kit/tools/test_speed_limit.js
-      node kit/tools/test_speed_limit_outputs.j 
-          cp "$RUNNER_TEMP/osm/romania.pack" apps/speed_limit/romania.pack
+          cp "$RUNNER_TEMP/osm/georgia.pack" apps/speed_limit/georgia.pack
           node kit/tools/test_speed_limit.js
           node kit/tools/test_speed_limit_outputs.js
       - name: New version, pushed to main
