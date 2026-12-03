@@ -2,7 +2,7 @@
 /**
  * test_speed_limit.js - the Speed Limit app's road matching, replayed on the PC (no car, no SDK).
  *
- *   node kit/tools/test_speed_limit.js [pack] [--drives N] [--seed S] [--area tbilisi|georgia] [--verbose]
+ *   node kit/tools/test_speed_limit.js [pack] [--drives N] [--seed S] [--area tbilisi|romania] [--verbose]
  *
  * Drives made from the pack itself: a chain of ways joined end to end (a turn at each junction), driven at a
  * speed for the road with GPS noise (4 m), heading noise (5 degrees), 1 Hz fixes and now and then a fix lost. Each
@@ -21,7 +21,7 @@ const QR = require(path.join(ROOT, 'apps', 'speed_limit', 'qr'));
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
-const file = args[0] && !args[0].startsWith('--') ? args[0] : path.join(ROOT, 'apps', 'speed_limit', 'georgia.pack');
+const file = args[0] && !args[0].startsWith('--') ? args[0] : path.join(ROOT, 'apps', 'speed_limit', 'romania.pack');
 const DRIVES = Number(opt('--drives', 60));
 let seed = Number(opt('--seed', 7));
 const AREA = opt('--area', 'tbilisi');
